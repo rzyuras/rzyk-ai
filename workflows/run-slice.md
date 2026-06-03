@@ -1,6 +1,6 @@
 # Workflow: Run Slice
 
-Run exactly one execution-ready slice. Use the runner/autopilot agent for mechanics and cheap dev agents for implementation. Project repos create PRs automatically; `atlas` and `rzyk-ai` default to guarded direct-to-main.
+Run exactly one execution-ready slice. Use the runner/autopilot agent for mechanics and cheap dev agents for implementation. Project repos create PRs automatically; `rzyk-atlas` and `rzyk-ai` default to guarded direct-to-main.
 
 ## Steps
 
@@ -25,7 +25,7 @@ Run exactly one execution-ready slice. Use the runner/autopilot agent for mechan
 - Verification command or manual check.
 - Risk flags.
 - Agent target: `laravel-dev`, `rn-dev`, `ts-dev`, or runner-only mechanics.
-- Worktree: active product session path, explicit product direct-mode reason, or `direct-main` for `atlas`/`rzyk-ai` direct changes.
+- Worktree: active product session path, explicit product direct-mode reason, or `direct-main` for `rzyk-atlas`/`rzyk-ai` direct changes.
 
 ## Stop Conditions
 
@@ -39,7 +39,7 @@ Run exactly one execution-ready slice. Use the runner/autopilot agent for mechan
 - Never merge unless running under `/run-queue` auto mode or `--merge-on-green` is explicitly present in the command or brief.
 - Create product PRs by default after review passes; use `--no-pr` only when explicitly requested and safe.
 - Never checkout a product branch in a repo root during AI execution.
-- `atlas` and `rzyk-ai` direct steps use direct-main guarded by status/diff and explicit file staging.
+- `rzyk-atlas` and `rzyk-ai` direct steps use direct-main guarded by status/diff and explicit file staging.
 - Never continue to another slice after a blocked current slice unless the user explicitly overrides.
 - Never cleanup worktrees before merge/successful ship; after merge/successful ship, janitor cleanup is mandatory before final done.
 - Avoid review/fix doom loops: max 3 review/fix runs per slice/item after reviewer `BLOCKER` by default; after the 3rd failed review/fix run, stop and mark blocked unless the user explicitly overrides.

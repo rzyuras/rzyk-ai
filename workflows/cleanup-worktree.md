@@ -2,7 +2,7 @@
 
 Cleanup removes only completed or merged worktree sessions. It is never part of implementation, but it is mandatory after product PR merge or successful product ship. Prefer `workflows/janitor.md` for full post-ship cleanup of worktrees plus `.rzyk-ai` queue/session state.
 
-Direct-main `atlas`/`rzyk-ai` work does not normally create worktrees and does not need cleanup. If the user explicitly requested a worktree/PR, clean it up only under the same completed or merged rules below.
+Direct-main `rzyk-atlas`/`rzyk-ai` work does not normally create worktrees and does not need cleanup. If the user explicitly requested a worktree/PR, clean it up only under the same completed or merged rules below.
 
 ## Eligibility
 

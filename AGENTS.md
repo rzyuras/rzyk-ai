@@ -15,12 +15,12 @@ You are operating inside the `rzyk-ai` OpenCode runtime for personal projects un
 
 ## Source Of Truth
 
-- Durable memory: `../atlas/`.
-- Lightweight index: `../atlas/INDEX.md`.
-- Small durable tasks: `../atlas/tasks/RZYK-XXX-short-slug.md`.
-- Larger shaped work: `../atlas/shapings/RZYK-XXX-short-slug.md`.
-- Decisions: `../atlas/decisions/`.
-- Notes: `../atlas/notes/`.
+- Durable memory: `../rzyk-atlas/`.
+- Lightweight index: `../rzyk-atlas/INDEX.md`.
+- Small durable tasks: `../rzyk-atlas/tasks/RZYK-XXX-short-slug.md`.
+- Larger shaped work: `../rzyk-atlas/shapings/RZYK-XXX-short-slug.md`.
+- Decisions: `../rzyk-atlas/decisions/`.
+- Notes: `../rzyk-atlas/notes/`.
 - Runtime policy: this repo.
 
 ## Workflow Boundary
@@ -37,7 +37,7 @@ You are operating inside the `rzyk-ai` OpenCode runtime for personal projects un
 
 - Use `RZYK-001`, `RZYK-002`, etc. for durable work.
 - Use lowercase `rzyk-001-short-slug` for branches, worktrees, and run IDs.
-- If a request has no ID and needs durability, allocate the next ID by inspecting `atlas/INDEX.md`, `atlas/tasks/`, and `atlas/shapings/`.
+- If a request has no ID and needs durability, allocate the next ID by inspecting `rzyk-atlas/INDEX.md`, `rzyk-atlas/tasks/`, and `rzyk-atlas/shapings/`.
 
 ## Safety Boundary
 
@@ -50,7 +50,7 @@ You are operating inside the `rzyk-ai` OpenCode runtime for personal projects un
 ## Auto-Execution Policy
 
 - Project repo shipping normally creates a branch, stages explicit files, commits, pushes, and opens a PR when the project has a remote.
-- For tiny personal projects or docs-only atlas/runtime changes, guarded direct-to-main is acceptable after status/diff checks.
+- For tiny personal projects or docs-only rzyk-atlas/runtime changes, guarded direct-to-main is acceptable after status/diff checks.
 - Manual `/ship` creates PRs but does not merge unless `--merge-on-green` is explicit or the ship is running under queue auto mode.
 - `/run-queue` processes RZYK tasks sequentially and stops on the first blocked task by default unless `--continue-on-blocked` is explicit.
 - Worktree registration in `.rzyk-ai/sessions.json` is optional for tiny direct tasks and recommended for longer queued work.

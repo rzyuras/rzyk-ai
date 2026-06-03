@@ -14,7 +14,7 @@ Reference inputs:
 - `../MIGRATION_PHASE_2_OPENCODE_ARCHITECTURE.md`
 - `../MIGRATION_PHASE_3_INCREMENTAL_ROADMAP.md`
 - the old project-specific setup as reference only
-- `../atlas/` as source of truth
+- `../rzyk-atlas/` as source of truth
 
 What was intentionally preserved:
 

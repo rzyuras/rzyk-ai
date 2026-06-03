@@ -22,7 +22,7 @@ rzyk_project_repos() {
     [ -d "$path" ] || continue
     name="$(basename "$path")"
     case "$name" in
-      atlas|rzyk-ai|Fotos)
+      rzyk-atlas|rzyk-ai|Fotos)
         continue
         ;;
     esac
@@ -47,7 +47,7 @@ rzyk_heading() {
 rzyk_require_workspace() {
   local workspace
   workspace="$(rzyk_workspace)"
-  for repo in atlas rzyk-ai; do
+  for repo in rzyk-atlas rzyk-ai; do
     if [ ! -d "$workspace/$repo" ]; then
       printf 'Missing expected repo: %s\n' "$workspace/$repo" >&2
       exit 1

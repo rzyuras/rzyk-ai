@@ -18,7 +18,7 @@ Use after task context, acceptance criteria, and verification are clear. Raw int
 6. Delegate Laravel work to `laravel-dev`, TypeScript backend/API work to `ts-dev`, React Native/Expo work to `rn-dev`, and unknown/small-stack work to `general-dev` only with exact file/path scope.
 7. Keep implementation agents cheap and bounded.
 8. Run local narrow checks per repo.
-9. For `atlas` and `rzyk-ai` direct changes, use guarded status/diff and explicit file staging if shipping.
+9. For `rzyk-atlas` and `rzyk-ai` direct changes, use guarded status/diff and explicit file staging if shipping.
 10. Summarize changed files, verification, product worktree/session path or atlas direct-main path, and residual risks.
 11. Trigger review before ship. Review remains mandatory for product changes even when local checks pass.
 

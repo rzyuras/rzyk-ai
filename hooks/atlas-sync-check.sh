@@ -4,7 +4,7 @@ set -euo pipefail
 task_id="${1:-}"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 workspace="$(cd "$script_dir/../.." && pwd)"
-atlas="$workspace/atlas"
+atlas="$workspace/rzyk-atlas"
 
 if [ ! -d "$atlas" ]; then
   printf 'Atlas repo not found at %s\n' "$atlas" >&2

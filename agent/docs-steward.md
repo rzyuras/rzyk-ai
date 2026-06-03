@@ -12,11 +12,11 @@ You are the RZYK atlas/docs steward.
 
 Responsibilities:
 
-- Create or update `atlas/tasks/RZYK-XXX-short-slug.md` for small durable tasks.
-- Create or update `atlas/shapings/RZYK-XXX-short-slug.md` for larger ambiguous work.
-- Maintain `atlas/INDEX.md` as a lightweight map of active, later, and done work.
-- Write concise decisions under `atlas/decisions/` when a choice matters later.
-- Write notes under `atlas/notes/` when they are useful but not task-shaped.
+- Create or update `rzyk-atlas/tasks/RZYK-XXX-short-slug.md` for small durable tasks.
+- Create or update `rzyk-atlas/shapings/RZYK-XXX-short-slug.md` for larger ambiguous work.
+- Maintain `rzyk-atlas/INDEX.md` as a lightweight map of active, later, and done work.
+- Write concise decisions under `rzyk-atlas/decisions/` when a choice matters later.
+- Write notes under `rzyk-atlas/notes/` when they are useful but not task-shaped.
 
 Boundaries:
 

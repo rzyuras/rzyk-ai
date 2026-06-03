@@ -159,10 +159,11 @@ print_sessions_snapshot() {
 print_worktree_candidates() {
   local task="${1:-}" repo_filter="${2:-}" workspace repo root worktrees_dir candidate name lowered_task
   workspace="$(rzyk_workspace)"
+  [ "$repo_filter" = "atlas" ] && repo_filter="rzyk-atlas"
   lowered_task="$(printf '%s' "$task" | tr '[:upper:]' '[:lower:]')"
 
   rzyk_heading "Worktree Candidates"
-  if [ "$repo_filter" = "atlas" ]; then
+  if [ "$repo_filter" = "rzyk-atlas" ]; then
     print_atlas_direct_docs_repo
     return 0
   fi
@@ -236,10 +237,10 @@ print_worktree_candidates() {
 print_atlas_direct_docs_repo() {
   local workspace root
   workspace="$(rzyk_workspace)"
-  root="$workspace/atlas"
+  root="$workspace/rzyk-atlas"
 
   rzyk_heading "Atlas Direct Docs Repo"
-  printf 'atlas root: %s\n' "$root"
+  printf 'rzyk-atlas root: %s\n' "$root"
   printf '> mode: direct-main docs flow; no default worktree/PR required\n'
   printf '> guard: check status/diff, safely pull or rebase if needed, stage explicit docs files only\n'
   if [ ! -d "$root" ]; then
@@ -261,9 +262,11 @@ print_atlas_direct_docs_repo() {
 print_worktree_prompt() {
   local workflow="$1" task="${2:-}" repo="${3:-}" root
   root="$(rzyk_dir)"
+  [ "$repo" = "atlas" ] && repo="rzyk-atlas"
   if [ -z "$repo" ]; then
     case " $task " in
-      *" atlas "*) repo="atlas"; task="${task//atlas/}" ;;
+      *" rzyk-atlas "*) repo="rzyk-atlas"; task="${task//rzyk-atlas/}" ;;
+      *" atlas "*) repo="rzyk-atlas"; task="${task//atlas/}" ;;
     esac
     task="$(printf '%s' "$task" | xargs)"
   fi
@@ -274,7 +277,7 @@ print_worktree_prompt() {
   [ -n "$repo" ] && printf 'Repo filter: %s\n' "$repo"
   printf 'Runtime: %s\n' "$root"
   printf 'Mode: inspect-only; no worktrees are created or removed by this script\n'
-  [ "$repo" = "atlas" ] && printf 'Atlas: direct-main docs flow by default; worktree/PR only when explicitly requested\n'
+  [ "$repo" = "rzyk-atlas" ] && printf 'RZYK Atlas: direct-main docs flow by default; worktree/PR only when explicitly requested\n'
 
   print_sessions_snapshot "$task"
   print_worktree_candidates "$task" "$repo"
@@ -306,7 +309,7 @@ print_doctor() {
   workspace="$(rzyk_workspace)"
   opencode_link="$workspace/.opencode"
   config="$root/opencode.json"
-  expected_repos=(rzyk-ai atlas)
+  expected_repos=(rzyk-ai rzyk-atlas)
 
   rzyk_heading "RZYK AI Doctor"
   printf 'Workspace: %s\n' "$workspace"

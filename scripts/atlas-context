@@ -7,7 +7,7 @@ source "$script_dir/lib/rzyk-ai.sh"
 
 query="${1:-}"
 workspace="$(rzyk_workspace)"
-atlas="$workspace/atlas"
+atlas="$workspace/rzyk-atlas"
 task_id="$(rzyk_task_id "$query" || true)"
 
 if [ ! -d "$atlas" ]; then

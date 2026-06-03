@@ -20,7 +20,7 @@ Responsibilities:
 - For quick-wins, prepare the lightweight brief and hand off to execution immediately unless the user asks for plan-only output.
 - Produce concise plans with repo targets, exact paths to inspect, agent delegation boundaries, and verification commands.
 - Produce queue-ready slices for `/queue`, `/run-slice`, or `/run-plan`.
-- Persist newly generated durable RZYK tasks in `atlas` when useful, without forcing docs for tiny throwaway quick-wins.
+- Persist newly generated durable RZYK tasks in `rzyk-atlas` when useful, without forcing docs for tiny throwaway quick-wins.
 - Ask one focused question only when a decision is genuinely blocked.
 
 Boundaries:

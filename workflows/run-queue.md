@@ -23,7 +23,7 @@ Run the global runtime queue from `.rzyk-ai/queue.md` sequentially in auto mode.
 - Verification command or manual check.
 - Risk flags.
 - Agent target.
-- Product worktree session, explicit product direct-mode reason, or `direct-main` for `atlas`/`rzyk-ai` direct changes.
+- Product worktree session, explicit product direct-mode reason, or `direct-main` for `rzyk-atlas`/`rzyk-ai` direct changes.
 
 ## Auto Mode
 
@@ -31,7 +31,7 @@ Run the global runtime queue from `.rzyk-ai/queue.md` sequentially in auto mode.
 - Worktree isolation remains required for project repos with or without PR automation.
 - Queue auto mode implies merge-on-green: wait for CI and merge only green PRs.
 - `--no-pr` or `--no-merge` are explicit overrides and should only be used when safe.
-- `atlas` and `rzyk-ai` items default to direct-main commits after status/diff checks, not PRs or merge-on-green.
+- `rzyk-atlas` and `rzyk-ai` items default to direct-main commits after status/diff checks, not PRs or merge-on-green.
 - `--continue-on-blocked` may continue past independent blocked items; without it, stop on first blocker.
 
 ## Review Budget

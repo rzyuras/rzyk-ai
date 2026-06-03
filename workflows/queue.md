@@ -3,7 +3,7 @@
 Create or refine task queues for OpenCode-native execution. Queue state is runtime-only and belongs under ignored `.rzyk-ai/`.
 `/queue` is the explicit command that may mutate `.rzyk-ai/queue.md`.
 
-Queueing should not be the first durable record of meaningful work. If a queued item was generated from raw intake and does not already have an atlas task doc, create/update the corresponding `atlas` task doc before finalizing the queue entry. Tiny throwaway quick-wins can skip this.
+Queueing should not be the first durable record of meaningful work. If a queued item was generated from raw intake and does not already have an atlas task doc, create/update the corresponding `rzyk-atlas` task doc before finalizing the queue entry. Tiny throwaway quick-wins can skip this.
 
 ## Queue File
 
@@ -13,9 +13,9 @@ Recommended item format:
 
 - ID: `RZYK-XXX` plus slice name, or a stable local label.
 - Status: `pending`, `running`, `blocked`, `review`, or `done`.
-- Repo: target sibling git repo, `atlas`, or `rzyk-ai`.
-- Branch: intended working branch, `TBD` until execution, or `main` for `atlas`/`rzyk-ai` direct items.
-- Worktree: expected `.worktrees/<task-or-slice>` path or active session path for project repos; `direct-main` for `atlas`/`rzyk-ai` direct items.
+- Repo: target sibling git repo, `rzyk-atlas`, or `rzyk-ai`.
+- Branch: intended working branch, `TBD` until execution, or `main` for `rzyk-atlas`/`rzyk-ai` direct items.
+- Worktree: expected `.worktrees/<task-or-slice>` path or active session path for project repos; `direct-main` for `rzyk-atlas`/`rzyk-ai` direct items.
 - Agent: runner plus the delegated product/review agent when known.
 - Acceptance: concise done criteria.
 - Verification: exact checks or manual validation required.
@@ -33,8 +33,8 @@ Recommended item format:
 ## Guardrails
 
 - Queue creation may update `.rzyk-ai/queue.md` only through `/queue` and only when the user requested queue mutation.
-- Queue creation may also create/update explicit `atlas` task docs when a queued item lacks durable atlas context.
+- Queue creation may also create/update explicit `rzyk-atlas` task docs when a queued item lacks durable atlas context.
 - Do not touch project repos while queueing.
 - If scope is unclear, route back to `/plan` or `/shape`.
 - Do not add `--no-pr`, `--no-merge`, or `--continue-on-blocked` unless the user explicitly requested them.
-- `atlas` and `rzyk-ai` queue items default to direct-to-main flow, not PR or merge-on-green flow.
+- `rzyk-atlas` and `rzyk-ai` queue items default to direct-to-main flow, not PR or merge-on-green flow.

@@ -5,8 +5,8 @@ Product execution uses isolated git worktrees by default so parallel AI sessions
 ## Applies To
 
 - `/run-slice`, `/run-plan`, `/run-queue`, and implementing `/execute` work.
-- Project repos: any sibling git repo under `/Users/radoslav/personal/` except `rzyk-ai` and `atlas`.
-- `atlas` is documentation source of truth and uses direct docs mode by default, not product worktree mode.
+- Project repos: any sibling git repo under `/Users/radoslav/personal/` except `rzyk-ai` and `rzyk-atlas`.
+- `rzyk-atlas` is documentation source of truth and uses direct docs mode by default, not product worktree mode.
 - `rzyk-ai` uses direct-to-main mode by default, not product worktree mode.
 
 ## Path Mapping
@@ -15,9 +15,9 @@ Product execution uses isolated git worktrees by default so parallel AI sessions
 
 ## Direct Mode Exception
 
-`atlas` documentation changes and `rzyk-ai` runtime changes normally happen directly on `main` after inspecting status and diff. Pull or rebase safely before committing when the branch is behind, stage explicit files only, then use an explicit commit and push to `main`. Do not use broad staging.
+`rzyk-atlas` documentation changes and `rzyk-ai` runtime changes normally happen directly on `main` after inspecting status and diff. Pull or rebase safely before committing when the branch is behind, stage explicit files only, then use an explicit commit and push to `main`. Do not use broad staging.
 
-Use a worktree or PR for `atlas` or `rzyk-ai` only when the user explicitly requests it, or when the change is huge, risky, or coordinated with cross-repo product work.
+Use a worktree or PR for `rzyk-atlas` or `rzyk-ai` only when the user explicitly requests it, or when the change is huge, risky, or coordinated with cross-repo product work.
 
 Autopilot/product runs may include atlas update steps, but those happen after product PR/merge evidence is known as direct docs commits, not separate atlas PRs, unless explicitly requested.
 
@@ -62,4 +62,4 @@ Use `feat|fix|chore|hotfix/RZYK-XXX[-slice]-desc`, lowercase where practical. Ke
 - Stop if target repo root is dirty or on an unexpected branch and no worktree exists.
 - Do not mutate project repos from `scripts/rzyk worktree`; it is inspect-only until future explicit flags exist.
 - Cleanup only after PR merge or successful ship, never before.
-- Do not require worktree isolation for `atlas`/`rzyk-ai` direct changes by default.
+- Do not require worktree isolation for `rzyk-atlas`/`rzyk-ai` direct changes by default.

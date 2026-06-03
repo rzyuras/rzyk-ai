@@ -13,12 +13,12 @@
 
 ## Atlas
 
-- Durable context belongs in `atlas/`.
-- `atlas/INDEX.md` is a lightweight map, not a formal backlog.
-- Small durable tasks live in `atlas/tasks/`.
-- Larger ambiguous work lives in `atlas/shapings/`.
-- Decisions that matter later live in `atlas/decisions/`.
-- Notes that do not need task status live in `atlas/notes/`.
+- Durable context belongs in `rzyk-atlas/`.
+- `rzyk-atlas/INDEX.md` is a lightweight map, not a formal backlog.
+- Small durable tasks live in `rzyk-atlas/tasks/`.
+- Larger ambiguous work lives in `rzyk-atlas/shapings/`.
+- Decisions that matter later live in `rzyk-atlas/decisions/`.
+- Notes that do not need task status live in `rzyk-atlas/notes/`.
 - Tiny throwaway quick-wins may skip atlas docs.
 
 ## Implementation

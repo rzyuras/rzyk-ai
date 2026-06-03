@@ -2,7 +2,7 @@
 
 OpenCode-native AI development runtime for personal projects.
 
-This repo is intended to be symlinked as `/Users/radoslav/personal/.opencode`. The durable project memory lives next to it in `/Users/radoslav/personal/atlas`.
+This repo is intended to be symlinked as `/Users/radoslav/personal/.opencode`. The durable project memory lives next to it in `/Users/radoslav/personal/rzyk-atlas`.
 
 ## Purpose
 
@@ -10,7 +10,7 @@ This repo is intended to be symlinked as `/Users/radoslav/personal/.opencode`. T
 - Execute quick-wins without turning personal projects into heavy process.
 - Shape ambiguous work before coding.
 - Review diffs before shipping meaningful changes.
-- Keep durable knowledge in `atlas/`, not chat history.
+- Keep durable knowledge in `rzyk-atlas/`, not chat history.
 
 ## Layout
 
@@ -18,7 +18,7 @@ This repo is intended to be symlinked as `/Users/radoslav/personal/.opencode`. T
 /Users/radoslav/personal/
   .opencode -> rzyk-ai/
   .rzyk-ai/                 # ignored runtime state
-  atlas/                    # durable personal memory
+  rzyk-atlas/                    # durable personal memory
   rzyk-ai/                  # this OpenCode runtime
     opencode.json
     AGENTS.md
@@ -35,7 +35,7 @@ This repo is intended to be symlinked as `/Users/radoslav/personal/.opencode`. T
 ## Atlas
 
 ```text
-atlas/
+rzyk-atlas/
   README.md
   INDEX.md
   tasks/
@@ -45,7 +45,7 @@ atlas/
   architecture/
 ```
 
-Use `atlas/tasks/` for small durable work, `atlas/shapings/` for larger ambiguous work, and `atlas/INDEX.md` as a lightweight map. Tiny quick-wins can skip atlas docs.
+Use `rzyk-atlas/tasks/` for small durable work, `rzyk-atlas/shapings/` for larger ambiguous work, and `rzyk-atlas/INDEX.md` as a lightweight map. Tiny quick-wins can skip atlas docs.
 
 ## Quick Start
 

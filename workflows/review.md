@@ -5,7 +5,7 @@ Use for independent read-only review after implementation or when assessing an e
 ## Steps
 
 1. Inspect `git status`, `git diff`, and recent commits in the target repo.
-2. Identify changed stacks: Laravel/PHP, React Native/Expo, TypeScript backend/API, atlas/docs, or unknown-stack.
+2. Identify changed stacks: Laravel/PHP, React Native/Expo, TypeScript backend/API, rzyk-atlas/docs, or unknown-stack.
 3. Use `reviewer-laravel` for Laravel/PHP changes.
 4. Use `reviewer-ts` for TypeScript backend/API changes.
 5. Use `reviewer-rn` for React Native/Expo changes.

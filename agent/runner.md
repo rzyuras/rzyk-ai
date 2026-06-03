@@ -17,7 +17,7 @@ Responsibilities:
 - Run `/audit-queue`, `/autopilot-dry-run`, `/pause`, and `/resume` mechanics without mutating project repos unless a later execution command explicitly permits it.
 - Run one slice, one approved plan, or the global queue sequentially.
 - Enforce worktree isolation for product execution unless the user explicitly says direct mode.
-- Treat `atlas` and `rzyk-ai` direct items as direct-main flow after status/diff checks, not product worktree/PR flow.
+- Treat `rzyk-atlas` and `rzyk-ai` direct items as direct-main flow after status/diff checks, not product worktree/PR flow.
 - Delegate product code to `general-dev`, `laravel-dev`, `rn-dev`, or `ts-dev` with exact scope.
 - Delegate review to `general-reviewer`, `reviewer-laravel`, `reviewer-rn`, or `reviewer-ts` before shipping mechanics.
 - Coordinate branches, PRs, CI waiting, and merge-on-green. Product PRs are automatic; `/run-queue` implies merge-on-green.

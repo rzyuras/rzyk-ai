@@ -21,14 +21,14 @@ Run all slices in one approved plan sequentially. This is not an intake workflow
 - Verification command or manual check.
 - Risk flags.
 - Agent target.
-- Product worktree session, explicit product direct-mode reason, or `direct-main` for `atlas`/`rzyk-ai` direct changes.
+- Product worktree session, explicit product direct-mode reason, or `direct-main` for `rzyk-atlas`/`rzyk-ai` direct changes.
 
 ## Guardrails
 
 - Do not re-plan broad work mid-run; stop and return to `/plan` or `/shape` if the plan is stale.
 - Do not batch unrelated slices into one PR.
 - Do not checkout branches in project repo roots; use `.worktrees/<task-or-slice>`.
-- `atlas` and `rzyk-ai` direct steps use direct-main guarded by status/diff and explicit file staging.
+- `rzyk-atlas` and `rzyk-ai` direct steps use direct-main guarded by status/diff and explicit file staging.
 - Do not cleanup worktrees until PR merge or successful ship; once merged/successful, cleanup is mandatory before final done/next slice.
 - Do not skip review between slices.
 - Allow at most 3 review/fix runs after reviewer `BLOCKER` per slice by default. After the 3rd failed review/fix run, stop and mark blocked unless the user explicitly overrides with a flag or brief. Avoid doom loops remains the rationale.

@@ -26,7 +26,7 @@ Use slash commands as the main developer loop:
 - `/cleanup-worktree <task>`: inspect cleanup candidates after PR merge or successful ship.
 - `/execute RZYK-XXX`: execute already-written bounded work only.
 - `/review RZYK-XXX`: run read-only stack-specific review.
-- `/ship RZYK-XXX`: check readiness, then product branch/commit/push/PR automatically; direct-main for `atlas`/`rzyk-ai`.
+- `/ship RZYK-XXX`: check readiness, then product branch/commit/push/PR automatically; direct-main for `rzyk-atlas`/`rzyk-ai`.
 - `/debug <symptom>`: diagnose errors, failures, broken screens, API issues, or production symptoms.
 - `/refactor <scope>`: perform behavior-preserving structural cleanup.
 - `/context RZYK-XXX`: print atlas context and likely repo targets.
@@ -102,4 +102,4 @@ Product worktree root pattern:
 
 Never checkout branches in project repo roots during AI sessions. If a matching session already exists in `.rzyk-ai/sessions.json`, stop and ask whether to resume or cleanup. Cleanup happens only after PR merge or successful ship.
 
-`atlas` is documentation source of truth and uses direct-to-main docs flow by default. `rzyk-ai` also defaults to direct-to-main flow. Direct changes normally check status/diff, safely pull or rebase if needed, stage explicit files only, commit explicitly, and push to `main`. Use a worktree or PR only when the user explicitly requests it, or when the change is huge, risky, or cross-repo coordinated. Product autopilot runs may include atlas update steps after product PR/merge evidence is known, but those atlas steps are direct docs commits by default.
+`rzyk-atlas` is documentation source of truth and uses direct-to-main docs flow by default. `rzyk-ai` also defaults to direct-to-main flow. Direct changes normally check status/diff, safely pull or rebase if needed, stage explicit files only, commit explicitly, and push to `main`. Use a worktree or PR only when the user explicitly requests it, or when the change is huge, risky, or cross-repo coordinated. Product autopilot runs may include atlas update steps after product PR/merge evidence is known, but those atlas steps are direct docs commits by default.

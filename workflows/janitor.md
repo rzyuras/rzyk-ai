@@ -44,7 +44,7 @@ Do not treat cleanup as optional. A product run is not fully done until janitor 
 - Never cleanup unmerged PRs/branches.
 - Never use broad deletion. Prefer `git worktree remove`; do not use `rm -rf` for normal cleanup.
 - Never delete branches with unmerged commits unless the user explicitly overrides after seeing the blocker.
-- Direct-main `atlas`/`rzyk-ai` commits do not create product worktrees and normally require no janitor work.
+- Direct-main `rzyk-atlas`/`rzyk-ai` commits do not create product worktrees and normally require no janitor work.
 
 ## Output
 

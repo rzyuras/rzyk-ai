@@ -16,13 +16,13 @@ fi
 trap 'rmdir "$lock_dir"' EXIT
 
 run_atlas() {
-  local repo="$workspace/atlas"
+  local repo="$workspace/rzyk-atlas"
   [ -d "$repo" ] || return 0
-  printf '\n==> atlas status\n'
+  printf '\n==> rzyk-atlas status\n'
   if git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$repo" status --short
   else
-    printf 'atlas is not a git repo; skipping git status\n'
+    printf 'rzyk-atlas is not a git repo; skipping git status\n'
   fi
 }
 
@@ -58,7 +58,7 @@ run_all_projects() {
 }
 
 case "$target" in
-  atlas) run_atlas ;;
+  atlas|rzyk-atlas) run_atlas ;;
   all) run_all_projects; run_atlas ;;
   *) run_repo "$target" ;;
 esac

@@ -2,7 +2,7 @@
 
 Daily intake command for raw ideas, RZYK IDs, pasted bugs, and mixed task lists. Use GPT-5.5 for judgment. Prefer fast handoff to execution when the work is a clear quick-win.
 
-Default behavior: when `/plan` turns raw intake into an actionable RZYK task or slice, persist durable task context in `atlas` when it will help future work. Quick-wins may proceed directly to execution with a lightweight brief when scope, acceptance criteria, and verification are clear.
+Default behavior: when `/plan` turns raw intake into an actionable RZYK task or slice, persist durable task context in `rzyk-atlas` when it will help future work. Quick-wins may proceed directly to execution with a lightweight brief when scope, acceptance criteria, and verification are clear.
 
 ## Classify
 
@@ -22,9 +22,9 @@ Default behavior: when `/plan` turns raw intake into an actionable RZYK task or 
 6. Stop and ask one question only when a decision blocks safe execution.
 7. If a durable actionable task is produced, create or update its atlas task doc:
    - If intake already has a `RZYK-XXX`, update/link that existing atlas task when appropriate.
-   - If intake has no ID, allocate the next `RZYK-XXX` by inspecting `atlas/INDEX.md`, `atlas/tasks/`, and `atlas/shapings/`.
-   - Create a lightweight task doc at `atlas/tasks/RZYK-XXX-short-slug.md` with status, surface, problem, outcome, files/areas, acceptance criteria, verification, risks, and next command.
-   - Add or update the corresponding TODO entry in `atlas/INDEX.md` with a link to the task doc.
+   - If intake has no ID, allocate the next `RZYK-XXX` by inspecting `rzyk-atlas/INDEX.md`, `rzyk-atlas/tasks/`, and `rzyk-atlas/shapings/`.
+   - Create a lightweight task doc at `rzyk-atlas/tasks/RZYK-XXX-short-slug.md` with status, surface, problem, outcome, files/areas, acceptance criteria, verification, risks, and next command.
+   - Add or update the corresponding TODO entry in `rzyk-atlas/INDEX.md` with a link to the task doc.
    - Do not automatically commit or push atlas from `/plan` unless the user explicitly asks or the workflow already includes shipping.
    - Never use broad staging and never push project repos from `/plan`.
 8. Produce an execution-ready brief or a small slice list suitable for `/queue`, `/run-slice`, or `/run-plan`, including the atlas doc path when one was created.
