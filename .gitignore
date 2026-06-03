@@ -1,0 +1,6 @@
+.DS_Store
+.rzyk-ai/
+.opencode-state/
+node_modules/
+tmp/
+*.log

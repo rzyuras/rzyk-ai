@@ -1,0 +1,525 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rzyk-ai.sh
+source "$script_dir/lib/rzyk-ai.sh"
+
+cmd="${1:-help}"
+shift || true
+
+usage() {
+  cat <<'EOF'
+Usage: .opencode/scripts/rzyk <command> [args]
+
+Commands:
+  check                  Verify atlas, runtime repo, and executable hooks
+  doctor [args]          Preflight long runs and runtime prerequisites
+  context <task>         Print atlas context for a task or description
+  plan <input>           Print daily intake planning workflow with context
+  queue <input>          Print queue creation/refinement workflow with context
+  audit-queue [args]     Print queue audit workflow and queue snapshot
+  autopilot-dry-run      Preview run-plan/run-queue automation without mutation
+  worktree <task> [repo] Inspect worktree session candidates; does not create
+  janitor <task>          Print mandatory post-ship cleanup workflow and runtime state
+  cleanup-worktree <task> Print cleanup workflow for completed/merged sessions
+  run-slice <slice>      Print single-slice runner workflow
+  run-plan <plan>        Print approved-plan runner workflow
+  run-queue [flags]      Print global queue runner workflow
+  status [filter]        Print queue/run status workflow and runtime state
+  pause [reason]         Pause runtime queue/autopilot under .rzyk-ai/
+  resume [args]          Print resume workflow and runtime state
+  shape <task>           Print shape workflow prompt with context
+  execute <task>         Print execute workflow prompt with context
+  review <task>          Print review workflow prompt with context
+  ship <task>            Print ship workflow prompt with context
+  debug <task>           Print debug workflow prompt with context
+  refactor <task>        Print refactor workflow prompt with context
+  gate [target]          Run quality gate: atlas, repo name, or all detected repos
+EOF
+}
+
+print_workflow() {
+  local workflow="$1"
+  local task="${2:-}"
+  local root
+  root="$(rzyk_dir)"
+
+  rzyk_heading "RZYK AI Workflow Prompt"
+  printf 'Workflow: %s\n' "$workflow"
+  [ -n "$task" ] && printf 'Task: %s\n' "$task"
+  printf 'Runtime: %s\n' "$root"
+
+  case "$workflow" in
+    plan|queue|shape|execute|review|ship|debug|refactor)
+      "$script_dir/atlas-context" "$task"
+      ;;
+  esac
+
+  rzyk_heading "Workflow Instructions"
+  sed 's/^/> /' "$root/workflows/$workflow.md"
+}
+
+print_queue_snapshot() {
+  local workspace state_dir queue runs pause_file sessions
+  workspace="$(rzyk_workspace)"
+  state_dir="$workspace/.rzyk-ai"
+  queue="$state_dir/queue.md"
+  runs="$state_dir/runs"
+  pause_file="$state_dir/pause.md"
+  sessions="$state_dir/sessions.json"
+
+  rzyk_heading "Runtime State"
+  printf 'State dir: %s\n' "$state_dir"
+  if [ -f "$pause_file" ]; then
+    printf 'Pause file: %s\n' "$pause_file"
+    sed 's/^/> /' "$pause_file"
+  else
+    printf 'Pause file: none\n'
+  fi
+
+  rzyk_heading "Sessions"
+  if [ -f "$sessions" ]; then
+    printf 'Sessions file: %s\n' "$sessions"
+    if command -v node >/dev/null 2>&1; then
+      node -e '
+        const fs = require("fs");
+        const file = process.argv[1];
+        const data = JSON.parse(fs.readFileSync(file, "utf8"));
+        const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+        if (!sessions.length) { console.log("No sessions registered"); process.exit(0); }
+        for (const s of sessions) console.log(`> ${s.status || "unknown"} ${s.task || ""} ${s.slice || ""} ${s.repo || ""} ${s.branch || ""} ${s.worktree || ""}`.replace(/ +/g, " ").trim());
+      ' "$sessions" 2>/dev/null || printf 'sessions.json: WARN invalid JSON or unreadable\n'
+    else
+      sed 's/^/> /' "$sessions"
+    fi
+  else
+    printf 'No sessions file found at %s\n' "$sessions"
+  fi
+
+  rzyk_heading "Queue Snapshot"
+  if [ -f "$queue" ]; then
+    sed 's/^/> /' "$queue"
+  else
+    printf 'No queue file found at %s\n' "$queue"
+  fi
+
+  rzyk_heading "Recent Runs"
+  if [ -d "$runs" ]; then
+    local run_files=()
+    while IFS= read -r run_file; do
+      run_files+=("$run_file")
+    done < <(printf '%s\n' "$runs"/* 2>/dev/null | sort)
+    if [ "${#run_files[@]}" -gt 0 ] && [ -e "${run_files[0]}" ]; then
+      local start=0 count index
+      count="${#run_files[@]}"
+      if [ "$count" -gt 5 ]; then
+        start=$((count - 5))
+      fi
+      for ((index = start; index < count; index++)); do
+        printf '> %s\n' "${run_files[$index]}"
+      done
+    else
+      printf 'No run files found in %s\n' "$runs"
+    fi
+  else
+    printf 'No runs directory found at %s\n' "$runs"
+  fi
+}
+
+print_sessions_snapshot() {
+  local filter="${1:-}" workspace sessions
+  workspace="$(rzyk_workspace)"
+  sessions="$workspace/.rzyk-ai/sessions.json"
+
+  rzyk_heading "Session Registry"
+  if [ ! -f "$sessions" ]; then
+    printf 'No sessions file found at %s\n' "$sessions"
+    return 0
+  fi
+  printf 'Sessions file: %s\n' "$sessions"
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const fs = require("fs");
+      const [file, rawFilter] = process.argv.slice(1);
+      const filter = (rawFilter || "").toLowerCase();
+      const data = JSON.parse(fs.readFileSync(file, "utf8"));
+      const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+      const matches = sessions.filter((s) => !filter || JSON.stringify(s).toLowerCase().includes(filter));
+      if (!matches.length) { console.log(`No matching sessions${filter ? ` for ${rawFilter}` : ""}`); process.exit(0); }
+      for (const s of matches) {
+        console.log(`> ${s.status || "unknown"} ${s.task || ""} ${s.slice || ""} ${s.repo || ""} ${s.branch || ""} ${s.worktree || ""}`.replace(/ +/g, " ").trim());
+      }
+    ' "$sessions" "$filter" 2>/dev/null || printf 'sessions.json: WARN invalid JSON or unreadable\n'
+  else
+    sed 's/^/> /' "$sessions"
+  fi
+}
+
+print_worktree_candidates() {
+  local task="${1:-}" repo_filter="${2:-}" workspace repo root worktrees_dir candidate name lowered_task
+  workspace="$(rzyk_workspace)"
+  lowered_task="$(printf '%s' "$task" | tr '[:upper:]' '[:lower:]')"
+
+  rzyk_heading "Worktree Candidates"
+  if [ "$repo_filter" = "atlas" ]; then
+    print_atlas_direct_docs_repo
+    return 0
+  fi
+
+  local repos=()
+  while IFS= read -r repo; do
+    [ -n "$repo" ] && repos+=("$repo")
+  done < <(rzyk_project_repos)
+
+  if [ -n "$repo_filter" ] && [ "$repo_filter" != "atlas" ]; then
+    repos=("$repo_filter")
+  fi
+
+  if [ "${#repos[@]}" -eq 0 ]; then
+    printf 'No sibling git project repos detected under %s\n' "$workspace"
+  fi
+
+  for repo in "${repos[@]}"; do
+    if [ -n "$repo_filter" ] && [ "$repo" != "$repo_filter" ]; then
+      continue
+    fi
+    root="$workspace/$repo"
+    worktrees_dir="$root/.worktrees"
+    printf '%s root: %s\n' "$repo" "$root"
+    if [ ! -d "$root" ]; then
+      printf '> missing repo root\n'
+      continue
+    fi
+    if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      printf '> root branch: %s\n' "$(git -C "$root" branch --show-current 2>/dev/null || printf unknown)"
+      if [ -n "$(git -C "$root" status --short 2>/dev/null || true)" ]; then
+        printf '> root status: dirty; product execution should use/resume a worktree or stop\n'
+      else
+        printf '> root status: clean\n'
+      fi
+      git -C "$root" worktree list --porcelain 2>/dev/null | while IFS= read -r line; do
+        case "$line" in
+          worktree\ *)
+            candidate="${line#worktree }"
+            name="$(basename "$candidate" | tr '[:upper:]' '[:lower:]')"
+            if [ -z "$lowered_task" ] || [[ "$name" == *"$lowered_task"* ]] || [[ "$(printf '%s' "$candidate" | tr '[:upper:]' '[:lower:]')" == *"$lowered_task"* ]]; then
+              printf '> git worktree: %s\n' "$candidate"
+            fi
+            ;;
+        esac
+      done
+    else
+      printf '> not a git repo\n'
+    fi
+    if [ -d "$worktrees_dir" ]; then
+      local found=0
+      for candidate in "$worktrees_dir"/*; do
+        [ -e "$candidate" ] || continue
+        name="$(basename "$candidate" | tr '[:upper:]' '[:lower:]')"
+        if [ -z "$lowered_task" ] || [[ "$name" == *"$lowered_task"* ]]; then
+          printf '> path candidate: %s\n' "$candidate"
+          found=1
+        fi
+      done
+      [ "$found" -eq 1 ] || printf '> no matching .worktrees paths\n'
+    else
+      printf '> no .worktrees directory\n'
+    fi
+  done
+
+  if [ -z "$repo_filter" ]; then
+    print_atlas_direct_docs_repo
+  fi
+}
+
+print_atlas_direct_docs_repo() {
+  local workspace root
+  workspace="$(rzyk_workspace)"
+  root="$workspace/atlas"
+
+  rzyk_heading "Atlas Direct Docs Repo"
+  printf 'atlas root: %s\n' "$root"
+  printf '> mode: direct-main docs flow; no default worktree/PR required\n'
+  printf '> guard: check status/diff, safely pull or rebase if needed, stage explicit docs files only\n'
+  if [ ! -d "$root" ]; then
+    printf '> missing repo root\n'
+    return 0
+  fi
+  if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    printf '> root branch: %s\n' "$(git -C "$root" branch --show-current 2>/dev/null || printf unknown)"
+    if [ -n "$(git -C "$root" status --short 2>/dev/null || true)" ]; then
+      printf '> root status: dirty; inspect before docs commit\n'
+    else
+      printf '> root status: clean\n'
+    fi
+  else
+    printf '> not a git repo\n'
+  fi
+}
+
+print_worktree_prompt() {
+  local workflow="$1" task="${2:-}" repo="${3:-}" root
+  root="$(rzyk_dir)"
+  if [ -z "$repo" ]; then
+    case " $task " in
+      *" atlas "*) repo="atlas"; task="${task//atlas/}" ;;
+    esac
+    task="$(printf '%s' "$task" | xargs)"
+  fi
+
+  rzyk_heading "RZYK AI Workflow Prompt"
+  printf 'Workflow: %s\n' "$workflow"
+  [ -n "$task" ] && printf 'Task: %s\n' "$task"
+  [ -n "$repo" ] && printf 'Repo filter: %s\n' "$repo"
+  printf 'Runtime: %s\n' "$root"
+  printf 'Mode: inspect-only; no worktrees are created or removed by this script\n'
+  [ "$repo" = "atlas" ] && printf 'Atlas: direct-main docs flow by default; worktree/PR only when explicitly requested\n'
+
+  print_sessions_snapshot "$task"
+  print_worktree_candidates "$task" "$repo"
+
+  rzyk_heading "Workflow Instructions"
+  sed 's/^/> /' "$root/workflows/$workflow.md"
+}
+
+print_state_workflow() {
+  local workflow="$1"
+  local task="${2:-}"
+  local root
+  root="$(rzyk_dir)"
+
+  rzyk_heading "RZYK AI Workflow Prompt"
+  printf 'Workflow: %s\n' "$workflow"
+  [ -n "$task" ] && printf 'Task: %s\n' "$task"
+  printf 'Runtime: %s\n' "$root"
+
+  print_queue_snapshot
+
+  rzyk_heading "Workflow Instructions"
+  sed 's/^/> /' "$root/workflows/$workflow.md"
+}
+
+print_doctor() {
+  local root workspace status=0 opencode_link config expected_repos hook repo detected=0
+  root="$(rzyk_dir)"
+  workspace="$(rzyk_workspace)"
+  opencode_link="$workspace/.opencode"
+  config="$root/opencode.json"
+  expected_repos=(rzyk-ai atlas)
+
+  rzyk_heading "RZYK AI Doctor"
+  printf 'Workspace: %s\n' "$workspace"
+  printf 'Runtime: %s\n' "$root"
+  printf 'Arguments: %s\n' "${*:-}"
+
+  rzyk_heading "Runtime Link"
+  if [ -L "$opencode_link" ]; then
+    local link_target
+    link_target="$(readlink "$opencode_link")"
+    printf 'Symlink: OK (%s -> %s)\n' "$opencode_link" "$link_target"
+    if [ "$(cd "$workspace" && cd "$link_target" 2>/dev/null && pwd || true)" = "$root" ]; then
+      printf 'Symlink target: OK\n'
+    else
+      printf 'Symlink target: WARN expected %s\n' "$root"
+    fi
+  elif [ -e "$opencode_link" ]; then
+    printf 'Symlink: WARN %s exists but is not a symlink\n' "$opencode_link"
+  else
+    printf 'Symlink: FAIL missing %s\n' "$opencode_link"
+    status=1
+  fi
+
+  rzyk_heading "Required Sibling Repos"
+  for repo in "${expected_repos[@]}"; do
+    if [ -d "$workspace/$repo" ]; then
+      printf '%s: OK\n' "$repo"
+    else
+      printf '%s: WARN missing at %s\n' "$repo" "$workspace/$repo"
+    fi
+  done
+
+  rzyk_heading "Detected Project Repos"
+  while IFS= read -r repo; do
+    [ -n "$repo" ] || continue
+    detected=1
+    printf '%s: OK git repo at %s\n' "$repo" "$workspace/$repo"
+  done < <(rzyk_project_repos)
+  [ "$detected" -eq 1 ] || printf 'No sibling git project repos detected yet. This is OK for a fresh personal workspace.\n'
+
+  rzyk_heading "Git State"
+  if git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    printf 'Runtime git: OK\n'
+    git -C "$root" status --short || true
+  else
+    printf 'Runtime git: WARN not a git worktree\n'
+  fi
+
+  print_sessions_snapshot
+  print_worktree_candidates
+
+  rzyk_heading "Hooks"
+  for hook in destructive-action-guard.sh post-edit-validation.sh atlas-sync-check.sh; do
+    if [ -x "$root/hooks/$hook" ]; then
+      printf 'hooks/%s: OK executable\n' "$hook"
+    else
+      printf 'hooks/%s: FAIL not executable\n' "$hook"
+      status=1
+    fi
+  done
+
+  rzyk_heading "Config"
+  if [ -f "$config" ]; then
+    printf 'opencode.json: OK present\n'
+    if command -v node >/dev/null 2>&1; then
+      if node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$config" >/dev/null 2>&1; then
+        printf 'opencode.json JSON parse: OK\n'
+      else
+        printf 'opencode.json JSON parse: FAIL\n'
+        status=1
+      fi
+    else
+      printf 'opencode.json JSON parse: WARN node unavailable\n'
+    fi
+  else
+    printf 'opencode.json: FAIL missing\n'
+    status=1
+  fi
+
+  rzyk_heading "GitHub Auth And CI"
+  if command -v gh >/dev/null 2>&1; then
+    if gh auth status >/dev/null 2>&1; then
+      printf 'gh auth: OK\n'
+    else
+      printf 'gh auth: WARN not authenticated or unavailable\n'
+    fi
+    printf 'CI accessibility: check with gh pr checks after PR creation; no token printed\n'
+  else
+    printf 'gh auth: WARN gh unavailable\n'
+    printf 'CI accessibility: WARN gh unavailable\n'
+  fi
+
+  rzyk_heading "Models"
+  if command -v opencode >/dev/null 2>&1; then
+    printf 'opencode CLI: OK (%s)\n' "$(opencode --version 2>/dev/null || printf 'version unavailable')"
+    printf 'Configured primary model: %s\n' "$(node -e 'const c=require(process.argv[1]); console.log(c.model || "")' "$config" 2>/dev/null || printf 'unknown')"
+    printf 'Configured small model: %s\n' "$(node -e 'const c=require(process.argv[1]); console.log(c.small_model || "")' "$config" 2>/dev/null || printf 'unknown')"
+    printf 'Model availability: validate in OpenCode model picker if provider auth is uncertain\n'
+  else
+    printf 'opencode CLI: WARN unavailable on PATH\n'
+  fi
+
+  return "$status"
+}
+
+write_pause() {
+  local workspace state_dir pause_file reason
+  workspace="$(rzyk_workspace)"
+  state_dir="$workspace/.rzyk-ai"
+  pause_file="$state_dir/pause.md"
+  reason="${*:-manual pause}"
+  mkdir -p "$state_dir"
+  {
+    printf '# RZYK AI Pause\n\n'
+    printf 'Status: paused\n'
+    printf 'Reason: %s\n' "$reason"
+    printf 'Created: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf '\nResume with `/resume` after checking blockers.\n'
+  } > "$pause_file"
+  printf 'Paused runtime queue/autopilot at %s\n' "$pause_file"
+}
+
+print_status() {
+  local root workspace state_dir queue runs
+  root="$(rzyk_dir)"
+  workspace="$(rzyk_workspace)"
+  state_dir="$workspace/.rzyk-ai"
+  queue="$state_dir/queue.md"
+  runs="$state_dir/runs"
+
+  rzyk_heading "Runtime Status"
+  printf 'Runtime: %s\n' "$root"
+  printf 'State dir: %s\n' "$state_dir"
+
+  rzyk_heading "Queue"
+  if [ -f "$queue" ]; then
+    sed 's/^/> /' "$queue"
+  else
+    printf 'No queue file found at %s\n' "$queue"
+  fi
+
+  rzyk_heading "Runs"
+  if [ -d "$runs" ]; then
+    local run_files=()
+    while IFS= read -r run_file; do
+      run_files+=("$run_file")
+    done < <(printf '%s\n' "$runs"/* 2>/dev/null | sort)
+    if [ "${#run_files[@]}" -gt 0 ] && [ -e "${run_files[0]}" ]; then
+      local start=0 count index
+      count="${#run_files[@]}"
+      if [ "$count" -gt 5 ]; then
+        start=$((count - 5))
+      fi
+      for ((index = start; index < count; index++)); do
+        printf '> %s\n' "${run_files[$index]}"
+      done
+    else
+      printf 'No run files found in %s\n' "$runs"
+    fi
+  else
+    printf 'No runs directory found at %s\n' "$runs"
+  fi
+
+  print_sessions_snapshot "${1:-}"
+  print_worktree_candidates "${1:-}"
+
+  print_workflow status "${1:-}"
+}
+
+case "$cmd" in
+  help|-h|--help)
+    usage
+    ;;
+  check)
+    rzyk_require_workspace
+    for hook in destructive-action-guard.sh post-edit-validation.sh atlas-sync-check.sh; do
+      [ -x "$(rzyk_dir)/hooks/$hook" ] || { printf 'Hook is not executable: hooks/%s\n' "$hook" >&2; exit 1; }
+    done
+    printf 'rzyk-ai check passed.\n'
+    ;;
+  doctor)
+    print_doctor "$*"
+    ;;
+  context)
+    "$script_dir/atlas-context" "${1:-}"
+    ;;
+  plan|queue|run-slice|run-plan|run-queue|shape|execute|review|ship|debug|refactor)
+    print_workflow "$cmd" "$*"
+    ;;
+  worktree)
+    print_worktree_prompt worktree "${1:-}" "${2:-}"
+    ;;
+  janitor)
+    print_state_workflow janitor "$*"
+    ;;
+  cleanup-worktree)
+    print_worktree_prompt cleanup-worktree "${1:-}" "${2:-}"
+    ;;
+  audit-queue|autopilot-dry-run|resume)
+    print_state_workflow "$cmd" "$*"
+    ;;
+  status)
+    print_status "$*"
+    ;;
+  pause)
+    write_pause "$*"
+    print_state_workflow pause "$*"
+    ;;
+  gate)
+    "$script_dir/quality-gate" "${1:-all}"
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

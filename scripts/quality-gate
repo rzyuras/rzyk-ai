@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rzyk-ai.sh
+source "$script_dir/lib/rzyk-ai.sh"
+
+target="${1:-all}"
+workspace="$(rzyk_workspace)"
+lock_dir="${TMPDIR:-/tmp}/rzyk-ai-quality-gate.lock"
+
+if ! mkdir "$lock_dir" 2>/dev/null; then
+  printf 'Quality gate already running: %s\n' "$lock_dir" >&2
+  exit 1
+fi
+trap 'rmdir "$lock_dir"' EXIT
+
+run_atlas() {
+  local repo="$workspace/atlas"
+  [ -d "$repo" ] || return 0
+  printf '\n==> atlas status\n'
+  if git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$repo" status --short
+  else
+    printf 'atlas is not a git repo; skipping git status\n'
+  fi
+}
+
+run_repo() {
+  local name="$1" repo="$workspace/$name" ran=0
+  [ -d "$repo" ] || { printf 'Repo not found: %s\n' "$repo" >&2; return 1; }
+
+  printf '\n==> %s quality gate\n' "$name"
+  if [ -f "$repo/composer.json" ]; then
+    (cd "$repo" && composer lint) && ran=1 || return $?
+    (cd "$repo" && composer test) && ran=1 || return $?
+  fi
+  if [ -f "$repo/package.json" ]; then
+    if command -v npm >/dev/null 2>&1; then
+      (cd "$repo" && npm run lint --if-present) && ran=1 || return $?
+      (cd "$repo" && npm run typecheck --if-present) && ran=1 || return $?
+      (cd "$repo" && npm run test --if-present) && ran=1 || return $?
+    else
+      printf 'npm unavailable; skipping package.json checks\n'
+    fi
+  fi
+  [ "$ran" -eq 1 ] || printf 'No conventional quality gate detected for %s\n' "$name"
+}
+
+run_all_projects() {
+  local repo found=0
+  while IFS= read -r repo; do
+    [ -n "$repo" ] || continue
+    found=1
+    run_repo "$repo"
+  done < <(rzyk_project_repos)
+  [ "$found" -eq 1 ] || printf '\n==> no sibling git project repos detected\n'
+}
+
+case "$target" in
+  atlas) run_atlas ;;
+  all) run_all_projects; run_atlas ;;
+  *) run_repo "$target" ;;
+esac

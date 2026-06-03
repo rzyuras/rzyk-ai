@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rzyk-ai.sh
+source "$script_dir/lib/rzyk-ai.sh"
+
+query="${1:-}"
+workspace="$(rzyk_workspace)"
+atlas="$workspace/atlas"
+task_id="$(rzyk_task_id "$query" || true)"
+
+if [ ! -d "$atlas" ]; then
+  printf 'Atlas repo not found at %s\n' "$atlas" >&2
+  exit 1
+fi
+
+rzyk_heading "Atlas Context"
+printf 'Workspace: %s\n' "$workspace"
+printf 'Atlas: %s\n' "$atlas"
+[ -n "$query" ] && printf 'Query: %s\n' "$query"
+[ -n "$task_id" ] && printf 'Task ID: %s\n' "$task_id"
+
+rzyk_heading "Core Docs"
+for file in README.md INDEX.md; do
+  [ -f "$atlas/$file" ] && printf -- '- %s\n' "$atlas/$file"
+done
+
+rzyk_heading "Atlas Areas"
+for dir in tasks shapings decisions notes architecture; do
+  if [ -d "$atlas/$dir" ]; then
+    printf -- '- %s\n' "$atlas/$dir"
+  fi
+done
+
+if [ -n "$task_id" ]; then
+  rzyk_heading "Task Matches"
+  if command -v rg >/dev/null 2>&1; then
+    (cd "$atlas" && rg -n "$task_id" README.md INDEX.md tasks shapings decisions notes architecture 2>/dev/null || true)
+  else
+    (cd "$atlas" && grep -R -n "$task_id" README.md INDEX.md tasks shapings decisions notes architecture 2>/dev/null || true)
+  fi
+
+  rzyk_heading "Shaping Candidates"
+  if [ -d "$atlas/shapings" ]; then
+    find "$atlas/shapings" -maxdepth 2 -iname "*$task_id*" -print | sort | sed 's/^/- /' || true
+  fi
+
+  rzyk_heading "Task Candidates"
+  if [ -d "$atlas/tasks" ]; then
+    find "$atlas/tasks" -maxdepth 2 -iname "*$task_id*" -print | sort | sed 's/^/- /' || true
+  fi
+fi
+
+rzyk_heading "Project Repos"
+found=0
+while IFS= read -r repo; do
+  [ -n "$repo" ] || continue
+  found=1
+  printf -- '- %s: %s\n' "$repo" "$workspace/$repo"
+done < <(rzyk_project_repos)
+[ "$found" -eq 1 ] || printf 'No sibling git project repos detected yet.\n'
